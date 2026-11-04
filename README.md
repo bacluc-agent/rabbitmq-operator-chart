@@ -32,12 +32,17 @@ The script reads `appVersion` from `Chart.yaml` and the operator image
 `registry`/`repository` from `values.yaml` to select the matching upstream
 release asset (`cluster-operator-ghcr-io.yml` for `ghcr.io`;
 `cluster-operator-quay-io.yml` for `quay.io`, which also requires
-`repository: rabbitmqoperator/cluster-operator` in `values.yaml`). It downloads
+`repository: rabbitmqoperator/cluster-operator` in `values.yaml`). It always
+downloads the version-pinned release URL
+`https://github.com/rabbitmq/cluster-operator/releases/download/v<appVersion>/<asset>`
+— never `latest` or the `release-assets.githubusercontent.com` CDN. It downloads
 that manifest, validates the Deployment image, renders the chart with
 `helm template`, strips `CustomResourceDefinition` resources from both sides
 (CRDs live in
 [rabbitmq-crd-chart](https://github.com/bacluc-agent/rabbitmq-crd-chart)),
-normalizes formatting, and runs `git diff`.
+normalizes formatting (mapping keys sorted, comments and styles stripped —
+list/sequence order is preserved, so reordered list items show as drift), and
+runs `git diff`.
 
 Exit codes: `0` = identical, `1` = drift between chart and upstream,
 `2` = error (missing dependency, bad version, validation failure).
