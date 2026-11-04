@@ -13,7 +13,7 @@ for cmd in curl git helm yq; do
 done
 
 yq_version_output="$(yq --version)"
-if [[ "$yq_version_output" != *"version v4"* ]]; then
+if [[ "$yq_version_output" != *"mikefarah"* || "$yq_version_output" != *"version v4"* ]]; then
   echo "error: yq must be Mike Farah yq v4 (got: $yq_version_output). Install from https://github.com/mikefarah/yq" >&2
   exit 2
 fi
@@ -76,11 +76,19 @@ normalize() {
   local out_dir="$tmpdir/$side"
   mkdir -p "$out_dir"
 
+  declare -A seen
   local doc_index=0
   local total
   total="$(yq eval-all '[.] | length' "$input")"
 
   while (( doc_index < total )); do
+    local doc_tag
+    doc_tag="$(yq eval-all "select(document_index == $doc_index) | tag" "$input")"
+    # comment-only/stray '---' docs parse as null and carry no resource data
+    if [[ "$doc_tag" == "!!null" ]]; then
+      (( doc_index++ )) || true
+      continue
+    fi
     local kind name
     kind="$(yq eval-all "select(document_index == $doc_index) | .kind" "$input")"
     name="$(yq eval-all "select(document_index == $doc_index) | .metadata.name" "$input")"
@@ -90,6 +98,13 @@ normalize() {
         echo "error: $side manifest document_index $doc_index has no kind and/or metadata.name; cannot compare it" >&2
         exit 2
       fi
+      local key="$kind/$name"
+      if [[ -n "${seen[$key]:-}" ]]; then
+        # shortcut: failing fast beats inventing a name-mangling scheme; upgrade if a future upstream release actually duplicates kind/name within one side
+        echo "error: $side manifest has duplicate '$key' (document_index ${seen[$key]} and $doc_index); cannot unambiguously split into <kind>/<name>.yaml" >&2
+        exit 2
+      fi
+      seen[$key]="$doc_index"
       mkdir -p "$out_dir/$kind"
       yq eval-all "select(document_index == $doc_index) | ... comments=\"\" | sort_keys(..) | .. style=\"\"" "$input" > "$out_dir/$kind/$name.yaml"
     fi
