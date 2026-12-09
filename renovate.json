@@ -3,20 +3,59 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Track rabbitmq/cluster-operator tags in Chart.yaml",
-      "managerFilePatterns": ["^Chart\\.yaml$"],
-      "matchStrings": ["appVersion: \"(?<currentValue>[^\"]+)\""],
-      "depNameTemplate": "rabbitmq/cluster-operator",
-      "datasourceTemplate": "github-tags"
+      "managerFilePatterns": ["/./"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>[^\\s]+) depName=(?<depName>[^\\s]+)\\n\\s*[A-Za-z_]+[=:]\\s*\"?(?<currentValue>v?[0-9][\\w.-]*)(@(?<currentDigest>[a-z0-9:]*))\"?"
+      ]
     }
   ],
   "packageRules": [
     {
-      "matchDepNames": ["rabbitmq/cluster-operator"],
-      "commitMessageTopic": "rabbitmq cluster-operator",
-      "prBodyNotes": [
-        "Upstream release: https://github.com/rabbitmq/cluster-operator/releases. Refresh `templates/` from the new `cluster-operator.yml` and bump `version`/`appVersion` in `Chart.yaml`, then cut a chart release tag matching the operator tag. Re-apply the `.Release.Namespace` / `.Release.Name` substitutions in `templates/`."
+      "matchUpdateTypes": "patch",
+      "labels": [
+        "renovate",
+        "dependency",
+        "bump:patch"
       ]
+    },
+    {
+      "matchUpdateTypes": "minor",
+      "labels": [
+        "renovate",
+        "dependency",
+        "bump:minor"
+      ]
+    },
+    {
+      "matchUpdateTypes": "major",
+      "labels": [
+        "renovate",
+        "dependency",
+        "bump:major"
+      ]
+    },
+    {
+      "matchFileNames": [
+        "/\\.github/.*/",
+        "/monitoring/.*/",
+        "/scripts/.*/"
+      ],
+      "labels": [
+        "renovate",
+        "dependency"
+      ]
+    },
+    {
+      "matchDepNames": [
+        "rabbitmq/cluster-operator"
+      ],
+      "group": {
+        "branchTopic": "rabbitmq-{{{newMajor}}}.{{{newMinor}}}.{{{newPatch}}}",
+      },
+      "prBodyNotes": [
+        "Upstream release: https://github.com/rabbitmq/cluster-operator/releases. Refresh `templates/` if there are new differences. See ../../tree/main/README.md#compare-with-upstream"
+      ],
+      "separateMinorPatch": true
     }
   ]
 }

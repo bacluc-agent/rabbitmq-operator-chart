@@ -6,6 +6,8 @@ clusterOperator:
   image:
     registry: ghcr.io
     repository: rabbitmq/cluster-operator
+    # renovate: datasource=github-tags depName=rabbitmq/cluster-operator
+    tag: 2.23.0@sha256:9236fb4f559bb6c4a04605fdf9aa1c03d00573df2d4da43c71e11b296e0a1886
   env:
     # OPERATOR_SCOPE_NAMESPACE: rabbitmq-dev1, rabbitmq-dev2
   podSecurityContext:
