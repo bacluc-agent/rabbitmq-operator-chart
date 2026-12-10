@@ -6,7 +6,6 @@ clusterOperator:
   image:
     registry: ghcr.io
     repository: rabbitmq/cluster-operator
-    # renovate: datasource=github-tags depName=rabbitmq/cluster-operator
     tag: 2.23.3@sha256:487c7566e5341f00d17e5c2fd079b76a49869dd6d51081371c396f32dbbf5c6a
   env:
     # OPERATOR_SCOPE_NAMESPACE: rabbitmq-dev1, rabbitmq-dev2

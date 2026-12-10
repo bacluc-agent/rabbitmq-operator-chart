@@ -3,5 +3,5 @@ name: rabbitmq-operator
 description: Helm chart for RabbitMQ Cluster Operator wrapping upstream manifests
 type: application
 version: 0.0.1
-# renovate: datasource=github-tags depName=rabbitmq/cluster-operator
-appVersion: "2.23.0"
+# renovate: datasource=docker depName=ghcr.io/rabbitmq/cluster-operator
+appVersion: "2.23.3"
