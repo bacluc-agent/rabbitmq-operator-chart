@@ -5,7 +5,7 @@
       "customType": "regex",
       "managerFilePatterns": ["/./"],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>[^\\s]+) depName=(?<depName>[^\\s]+)\\n\\s*[A-Za-z_]+[=:]\\s*\"?(?<currentValue>v?[0-9][\\w.-]*)(@(?<currentDigest>[a-z0-9:]*))\"?"
+        "# renovate: datasource=(?<datasource>[^\\s]+) depName=(?<depName>[^\\s]+)\\n\\s*[A-Za-z_]+[=:]\\s*\"?(?<currentValue>v?[0-9][\\w.-]*)(@(?<currentDigest>[a-z0-9:]+))?\"?"
       ]
     }
   ],
@@ -47,11 +47,9 @@
     },
     {
       "matchDepNames": [
-        "rabbitmq/cluster-operator"
+        "ghcr.io/rabbitmq/cluster-operator"
       ],
-      "group": {
-        "branchTopic": "rabbitmq-{{{newMajor}}}.{{{newMinor}}}.{{{newPatch}}}",
-      },
+      "branchTopic": "rabbitmq-{{{newMajor}}}.{{{newMinor}}}.{{{newPatch}}}",
       "prBodyNotes": [
         "Upstream release: https://github.com/rabbitmq/cluster-operator/releases. Refresh `templates/` if there are new differences. See ../../tree/main/README.md#compare-with-upstream"
       ],
